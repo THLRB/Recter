@@ -1,0 +1,15 @@
+{
+  "name": "Recter",
+  "short_name": "Recter",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#060b13",
+  "theme_color": "#060c18",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
