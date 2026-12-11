@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recter — AI Assistant</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Ccircle cx='4' cy='4' r='4' fill='%235ee0ff'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070b16;--p1:#0d1322;--p2:#131c33;--ln:#1f2b4a;--tx:#e8edff;--mt:#8a97bd;--ac:#5ee0ff;--vi:#8b7bff;--ok:#4be3a5}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{display:flex;background:radial-gradient(900px 500px at 55% -10%,#1b2a6a40,transparent),var(--bg);color:var(--tx);font:15px/1.65 Manrope,system-ui,sans-serif;overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+[hidden]{display:none!important}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.orb{--s:150px;width:var(--s);height:var(--s);border-radius:50%;position:relative;flex:none;background:radial-gradient(circle at 35% 30%,#dff9ff 0,var(--ac) 18%,#2a7bff 48%,var(--vi) 74%,#1a1245 100%);box-shadow:0 0 60px #5ee0ff55,0 0 140px #8b7bff44,inset 0 0 40px #ffffff30;animation:br 5s ease-in-out infinite}
+.orb::before,.orb::after{content:"";position:absolute;inset:-16px;border-radius:50%;border:1px dashed #5ee0ff55;animation:rg 14s linear infinite}
+.orb::after{inset:-34px;border-color:#8b7bff44;animation-duration:22s;animation-direction:reverse}
+.orb.sm{--s:26px;box-shadow:0 0 16px #5ee0ff88}.orb.sm::before,.orb.sm::after{display:none}
+body.think .orb{animation-duration:1.4s}body.think .orb::before{animation-duration:3s}
+body.talk .orb{animation:tk .45s ease-in-out infinite}
+@keyframes br{50%{transform:scale(1.05)}}@keyframes tk{50%{transform:scale(1.09)}}@keyframes rg{to{transform:rotate(360deg)}}
+.rail{width:236px;padding:20px 14px;border-right:1px solid var(--ln);display:flex;flex-direction:column;gap:18px;background:#0a1020cc}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;padding:0 6px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 14px;border-radius:12px;background:var(--p2);border:1px solid var(--ln);font-weight:600;transition:.15s}
+.btn:hover{border-color:var(--ac)}
+.pl{display:flex;flex-direction:column;gap:2px;flex:1;overflow:auto}
+.pl div{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:10px;color:var(--mt);font-size:13.5px}
+.pl i{width:8px;height:8px;border-radius:50%;background:#2a3558}
+.pl .on{color:var(--tx)}.pl .on i{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.pl .cur{background:#5ee0ff12}.pl .cur i{background:var(--ac);box-shadow:0 0 10px var(--ac)}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.chat{flex:1;overflow:auto;padding:28px 0 12px}
+.w{max-width:760px;margin:0 auto;padding:0 22px}
+.hero{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:20px;padding:30px 22px}
+.hero h1{font-size:clamp(28px,4.2vw,44px);line-height:1.1;font-weight:700;letter-spacing:-.02em}
+.hero p{color:var(--mt);max-width:46ch}
+.sg{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.sg button{padding:9px 14px;border-radius:999px;border:1px solid var(--ln);background:#0d1322aa;font-size:13.5px;transition:.15s}
+.sg button:hover{border-color:var(--ac);transform:translateY(-1px)}
+.m{margin:0 auto 22px;max-width:716px;white-space:pre-wrap;overflow-wrap:anywhere}
+.m.u{display:flex;justify-content:flex-end}
+.m.u span{background:var(--p2);border:1px solid var(--ln);padding:10px 16px;border-radius:18px 18px 4px 18px;max-width:85%}
+.m.a{border-left:2px solid #5ee0ff55;padding-left:16px}.m.err{border-color:#ff6b7d;color:#ff9aa7}
+.m pre{white-space:pre;overflow:auto;background:#060a14;border:1px solid var(--ln);border-radius:12px;padding:12px 14px;margin:10px 0;font:13px/1.55 'JetBrains Mono',monospace}
+.m code{font-family:'JetBrains Mono',monospace;font-size:.9em;background:#ffffff10;padding:1px 5px;border-radius:5px}
+.m pre code{background:none;padding:0}
+.meta{display:block;color:var(--mt);font-size:12px;margin-top:6px}
+.card,.chip{display:inline-flex;align-items:center;gap:10px;margin:6px 8px 6px 0;padding:8px 12px;border-radius:12px;background:var(--p1);border:1px solid var(--ln);font-size:13.5px;color:var(--tx);text-decoration:none;white-space:normal;transition:.15s}
+.chip:hover{border-color:var(--ac)}
+.card button{padding:3px 10px;border-radius:8px;background:var(--p2);border:1px solid var(--ln);font-size:13px}
+.card button:hover{border-color:var(--ac)}
+.bar{padding:0 22px 22px}
+.bar>div{max-width:760px;margin:0 auto;display:flex;align-items:flex-end;gap:6px;padding:8px;border-radius:20px;background:var(--p1);border:1px solid var(--ln);box-shadow:0 10px 40px #0008;transition:.2s}
+.bar>div:focus-within{border-color:var(--ac);box-shadow:0 0 0 4px #5ee0ff14,0 10px 40px #0008}
+textarea{flex:1;resize:none;background:none;border:0;outline:0;padding:9px 6px;max-height:180px;line-height:1.5}
+.ib{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--mt);transition:.15s}
+.ib:hover{color:var(--tx);background:var(--p2)}.ib.on{color:var(--ac);background:#5ee0ff1a}
+.ib.go,.ib.go:hover{background:linear-gradient(135deg,var(--ac),var(--vi));color:#061024}
+.pv{width:0;overflow:hidden;border-left:0 solid var(--ln);background:var(--p1);display:flex;flex-direction:column;transition:width .35s cubic-bezier(.2,.8,.2,1)}
+.pv.o{width:min(48vw,760px);border-left-width:1px}
+.pv header{display:flex;align-items:center;gap:2px;padding:8px 10px 8px 16px;border-bottom:1px solid var(--ln);font-weight:600;min-width:340px}
+.pv header b{flex:1}
+.pv iframe{flex:1;border:0;background:#fff;min-width:340px}
+dialog{margin:auto;width:min(700px,94vw);max-height:90vh;border:1px solid var(--ln);border-radius:20px;background:var(--p1);color:var(--tx);padding:0;box-shadow:0 30px 100px #000c}
+dialog::backdrop{background:#030610b0;backdrop-filter:blur(6px)}
+dialog form{display:flex;flex-direction:column;max-height:90vh}
+.dh{padding:22px 24px 10px}.dh h2{font-size:20px}.dh p{color:var(--mt);font-size:13.5px;margin-top:4px}
+.db{padding:8px 24px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.pr{border:1px solid var(--ln);border-radius:14px;padding:12px 14px;background:var(--p2);display:grid;grid-template-columns:1fr 1fr auto;gap:8px 10px;align-items:center}
+.pr b{grid-column:1/3}
+.pr .t{justify-self:end;grid-column:3;font-size:13px;color:var(--mt);display:flex;gap:6px;align-items:center}
+.pr input:not([type=checkbox]){width:100%;min-width:0;padding:9px 11px;border-radius:10px;border:1px solid var(--ln);background:#080d1b;outline:0}
+.pr input:focus{border-color:var(--ac)}
+.pr .lm{padding:8px 12px;border-radius:10px;border:1px solid var(--ln);font-size:13px}.pr .lm:hover{border-color:var(--ac)}
+.pr .u{grid-column:1/-1;font-size:13px;color:var(--mt)}
+.df{display:flex;justify-content:flex-end;gap:10px;padding:14px 24px 20px}.df .btn{padding:10px 20px}
+.toast{position:fixed;left:50%;bottom:100px;transform:translate(-50%,20px);background:#1a2446;border:1px solid var(--ac);padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;font-size:14px;max-width:90vw;z-index:9}
+.toast.s{opacity:1;transform:translate(-50%,0)}
+@media(max-width:820px){body{flex-direction:column}.rail{display:flex;flex-direction:row;align-items:center;width:100%;height:auto;padding:10px 12px;border-right:0;border-bottom:1px solid var(--ln);gap:10px}.rail .brand{font-size:16px}.rail .pl{display:none}.rail .btn{padding:8px 10px;font-size:12px;margin-left:auto}.rail #new{margin-left:auto}.rail #set{margin-left:0}.main{min-height:0}.pv.o{position:fixed;inset:0;width:100%;z-index:5}}
+@media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<svg hidden><symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol><symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol><symbol id="i-vol" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol><symbol id="i-dl" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol><symbol id="i-ext" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></symbol><symbol id="i-set" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol></svg>
+
+<nav class="rail">
+  <div class="brand"><i class="orb sm"></i>Recter</div>
+  <button class="btn" id="new"><svg class="i"><use href="#i-plus"/></svg>New chat</button>
+  <div class="pl" id="pl" aria-label="Providers"></div>
+  <button class="btn" id="set"><svg class="i"><use href="#i-set"/></svg>Providers &amp; keys</button>
+</nav>
+
+<main class="main">
+  <div class="chat" id="chat"></div>
+  <form class="bar" id="f"><div>
+    <button type="button" class="ib" id="mic" aria-label="Speak"><svg class="i"><use href="#i-mic"/></svg></button>
+    <textarea id="in" rows="1" placeholder="Ask Recter to search, create a game, or build a website…" aria-label="Message"></textarea>
+    <button type="button" class="ib" id="sp" aria-label="Read replies aloud"><svg class="i"><use href="#i-vol"/></svg></button>
+    <button type="submit" class="ib go" id="go" aria-label="Send"><svg class="i"><use href="#i-up"/></svg></button>
+  </div></form>
+</main>
+
+<aside class="pv" id="pv" aria-label="Live preview">
+  <header><b>Live preview</b>
+    <button class="ib" data-a="dl" aria-label="Download"><svg class="i"><use href="#i-dl"/></svg></button>
+    <button class="ib" data-a="op" aria-label="Open in new tab"><svg class="i"><use href="#i-ext"/></svg></button>
+    <button class="ib" data-a="cl" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></header>
+  <iframe id="fr" title="Preview" sandbox="allow-scripts allow-modals allow-forms allow-pointer-lock"></iframe>
+</aside>
+
+<dialog id="dlg"><form method="dialog">
+  <div class="dh"><h2>Providers &amp; keys</h2><p>Keys are sent to your local Recter backend and encrypted on this computer. Blank key fields keep existing saved keys. Never share this folder or its data files.</p></div>
+  <div class="db" id="pb"></div>
+  <div class="df"><button class="btn" value="x">Cancel</button><button type="button" class="btn" id="sv" value="s" style="background:linear-gradient(135deg,var(--ac),var(--vi));color:#061024;border:0">Save</button></div>
+</form></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P=[
+ {id:'gemini',n:'Gemini',u:'https://generativelanguage.googleapis.com/v1beta/openai'},
+ {id:'groq',n:'Groq',u:'https://api.groq.com/openai/v1'},
+ {id:'openrouter',n:'OpenRouter',u:'https://openrouter.ai/api/v1'},
+ {id:'zai',n:'Z.ai',u:'https://api.z.ai/api/paas/v4'},
+ {id:'aihubmix',n:'AIHubMix',u:'https://aihubmix.com/v1'},
+ {id:'requesty',n:'Requesty',u:'https://router.requesty.ai/v1'},
+ {id:'openai',n:'OpenAI',u:'https://api.openai.com/v1'},
+ {id:'deepseek',n:'DeepSeek',u:'https://api.deepseek.com/v1'},
+ {id:'mistral',n:'Mistral',u:'https://api.mistral.ai/v1'},
+ {id:'anthropic',n:'Anthropic / Claude',u:'https://api.anthropic.com'}
+];
+let cfg={},hist=[],busy=null,speak=false,cur='',pvh='';
+const F='```';
+const SYS='You are Recter, a capable, concise, friendly AI assistant. Be honest about what you can and cannot do. You cannot control the user’s computer, make purchases, book tickets, or execute shell commands. For web searches or navigation, you may emit one action block in this exact format: '+F+'action\n{"do":"youtube|google|maps","q":"search terms"}\n'+F+'. Only use youtube, google, or maps actions. Do not invent completed actions. When asked to build a game, website, or app, provide one complete self-contained HTML document in a '+F+'html block with inline CSS and JavaScript, responsive layout, and no required external files. Explain how to run it briefly. Do not put API keys or secrets in generated code.';
+const U={youtube:q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q),google:q=>'https://www.google.com/search?q='+encodeURIComponent(q),maps:q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q)};
+const au=a=>a&&U[a.do]&&a.q?U[a.do](String(a.q)):null;
+const lb={youtube:'YouTube',google:'Google',maps:'Maps'};
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('s');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('s'),4200)};
+const ready=p=>!!(cfg[p.id]&&cfg[p.id].hasKey&&cfg[p.id].model&&cfg[p.id].enabled!==false);
+const rail=()=>{$('#pl').innerHTML=P.map(p=>'<div class="'+(ready(p)?'on ':'')+(cur===p.id?'cur':'')+'"><i></i>'+esc(p.n)+'</div>').join('')};
+const fit=()=>{const e=$('#in');e.style.height='auto';e.style.height=Math.min(e.scrollHeight,180)+'px'};
+const sc=force=>{const c=$('#chat');if(force||c.scrollHeight-c.scrollTop-c.clientHeight<180)c.scrollTop=c.scrollHeight};
+const setGo=b=>{$('#go').querySelector('use').setAttribute('href',b?'#i-stop':'#i-up');$('#go').setAttribute('aria-label',b?'Stop':'Send')};
+const HERO='<div class="hero" id="hero"><i class="orb"></i><h1>Meet Recter.</h1><p>Your AI workspace for ideas, research, code, games, and websites. Ask away — Recter can build and preview HTML projects right here.</p><div class="sg"><button>Search Google for beginner JavaScript projects</button><button>Find relaxing study music on YouTube</button><button>Build a neon snake game</button><button>Create a modern portfolio website</button></div></div>';
+function reset(){hist=[];$('#chat').innerHTML=HERO}
+async function refreshProviders(){try{const r=await fetch('/api/providers',{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();cfg={};for(const p of j.providers)cfg[p.id]=p;rail()}catch(e){toast('Cannot reach Recter backend. Start it with start-windows.bat.')}}
+function openSet(){
+ $('#pb').innerHTML=P.map(p=>{const c=cfg[p.id]||{};return '<div class="pr" data-id="'+p.id+'"><b>'+esc(p.n)+'</b><label class="t"><input type="checkbox" class="on"'+(c.enabled!==false?' checked':'')+'> Use</label><input type="password" class="k" placeholder="'+(c.hasKey?'Saved key — leave blank to keep':'Paste API key')+'" autocomplete="new-password" aria-label="'+esc(p.n)+' API key"><input class="md" list="dl-'+p.id+'" placeholder="Model ID — OpenRouter can choose automatically" aria-label="'+esc(p.n)+' model" value="'+esc(c.model||'')+'"><datalist id="dl-'+p.id+'"></datalist><button type="button" class="lm">Load models</button><input class="u" aria-label="'+esc(p.n)+' base URL" value="'+esc(c.baseUrl||p.u)+'"><div class="u">'+(c.hasKey?'🔐 Key saved encrypted on this computer.':'No key saved yet.')+(p.id==='openrouter'?' OpenRouter automatic model routing is the default; load its full model catalogue whenever you want to browse.':' For gateways, choose a model your account can access.')+'</div></div>'}).join('');
+ $('#dlg').showModal();
+ const orRow=document.querySelector('.pr[data-id="openrouter"]');
+ if(orRow && cfg.openrouter?.hasKey) loadModelsForRow(orRow, false);
+}
+async function loadModelsForRow(r, saveFirst=true){
+ const b=r.querySelector('.lm');
+ if(!b) return;
+ const old=b.textContent;b.disabled=true;b.textContent='Loading…';
+ try{
+  if(saveFirst){await saveProviderRow(r);await refreshProviders();}
+  const res=await fetch('/api/models/'+r.dataset.id,{method:'POST'});
+  const j=await res.json();if(!res.ok)throw new Error(j.error||'Model list failed');
+  r.querySelector('datalist').innerHTML=j.models.map(m=>'<option value="'+esc(m)+'">').join('');
+  b.textContent='Loaded '+j.models.length;
+  const status=r.querySelector('.u:last-child');if(status)status.textContent='🔐 Key saved encrypted. '+j.models.length+' models discovered. '+(r.dataset.id==='openrouter'?'Automatic routing is active with openrouter/auto.':'Choose a model you can access.');
+  toast(j.models.length+' models loaded for '+(P.find(p=>p.id===r.dataset.id)?.n||r.dataset.id)+'.');
+ }catch(err){b.textContent='Load models';toast(err.message)}finally{b.disabled=false;if(b.textContent==='Loading…')b.textContent=old}
+}
+async function saveProviderRow(r){
+ const id=r.dataset.id,body={apiKey:r.querySelector('.k').value.trim(),model:r.querySelector('.md').value.trim(),enabled:r.querySelector('.on').checked,baseUrl:r.querySelector('.u').value.trim()};
+ const res=await fetch('/api/providers/'+id,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const j=await res.json();if(!res.ok)throw new Error(j.error||'Could not save '+id);
+ r.querySelector('.k').value='';
+}
+$('#pb').addEventListener('click',async e=>{
+ const b=e.target.closest('.lm');if(!b)return;const r=b.closest('.pr');await loadModelsForRow(r,true);
+});
+$('#sv').addEventListener('click',async e=>{e.preventDefault();const rows=[...document.querySelectorAll('.pr')];const btn=$('#sv');btn.disabled=true;btn.textContent='Saving…';try{for(const r of rows)await saveProviderRow(r);await refreshProviders();const orRow=document.querySelector('.pr[data-id="openrouter"]');if(orRow && cfg.openrouter?.hasKey){btn.textContent='Loading OpenRouter models…';try{const res=await fetch('/api/models/openrouter',{method:'POST'});const j=await res.json();if(!res.ok)throw new Error(j.error||'Model list unavailable');orRow.querySelector('datalist').innerHTML=j.models.map(m=>'<option value="'+esc(m)+'">').join('');const status=orRow.querySelector('.u:last-child');if(status)status.textContent='🔐 Key saved encrypted. '+j.models.length+' models discovered. Automatic routing is active.';}catch(modelErr){console.warn('OpenRouter model catalogue:',modelErr.message)}}$('#dlg').close();toast('Settings saved securely. OpenRouter automatic model routing is ready.')}catch(err){toast('Save failed: '+err.message)}finally{btn.disabled=false;btn.textContent='Save'}});
+function view(raw,el,fin){
+ const acts=[];el._pg=[];
+ let t=raw.replace(/```action\s*([\s\S]*?)```/g,(m,j)=>{try{acts.push(JSON.parse(j))}catch{}return ''}).replace(/```action[\s\S]*$/,'');
+ t=t.replace(/```html[^\n]*\n?([\s\S]*?)(```|$)/g,(m,c,e)=>{if(!e)return '\u0001w\u0001';el._pg.push(c);return '\u0001'+(el._pg.length-1)+'\u0001'});
+ t=esc(t.trim()).replace(/```\w*\n?([\s\S]*?)(```|$)/g,'<pre><code>$1</code></pre>').replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>');
+ t=t.replace(/\u0001w\u0001/g,'<span class="card">Preparing preview…</span>').replace(/\u0001(\d+)\u0001/g,(m,i)=>'<span class="card"><b>Page ready</b><span>'+el._pg[i].split('\n').length+' lines</span><button type="button" data-a="pv" data-i="'+i+'">Preview</button><button type="button" data-a="dl" data-i="'+i+'">Download</button><button type="button" data-a="op" data-i="'+i+'">Open</button></span>');
+ el._ac=acts;if(fin)t+=acts.map(a=>{const u=au(a);if(!u)return '';return '<a class="chip" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer"><svg class="i"><use href="#i-ext"/></svg>'+lb[a.do]+': '+esc(String(a.q))+'</a>'}).join('');return t;
+}
+async function ask(text){
+ const chat=$('#chat');if($('#hero'))chat.innerHTML='';
+ const u=document.createElement('div');u.className='m u';u.innerHTML='<span>'+esc(text)+'</span>';chat.append(u);hist.push({role:'user',content:text});
+ const el=document.createElement('div');el.className='m a';el.innerHTML='<span class="card">Recter is thinking…</span>';chat.append(el);sc(true);
+ document.body.classList.add('think');busy=new AbortController();setGo(true);
+ try{
+  const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},signal:busy.signal,body:JSON.stringify({messages:[{role:'system',content:SYS},...hist.slice(-24)]})});
+  const j=await r.json();if(!r.ok)throw new Error([j.error,...(j.details||[])].filter(Boolean).join('\n'));
+  const out=String(j.reply||'');if(!out)throw new Error('The provider returned an empty reply.');hist.push({role:'assistant',content:out});
+  el.innerHTML=view(out,el,true)+'<span class="meta">via '+esc(j.provider)+' · '+esc(j.model)+'</span>';
+  if(el._pg.length)showPv(el._pg[el._pg.length-1]);say(out);cur=j.providerId;rail();
+ }catch(e){if(e.name==='AbortError'){el.innerHTML='<span class="meta">Stopped.</span>'}else{el.className='m a err';el.textContent=e.message;hist.pop()}}
+ finally{document.body.classList.remove('think');busy=null;setGo(false);sc(true)}
+}
+function send(txt){const t=(txt??$('#in').value).trim();if(!t||busy)return;if(!P.some(ready)){toast('Add an API key and model in Providers & keys first.');openSet();return}$('#in').value='';fit();ask(t)}
+function showPv(h){pvh=h;$('#fr').srcdoc=h;$('#pv').classList.add('o')}
+function pvAct(a,h){if(a==='dl'){const u=URL.createObjectURL(new Blob([h],{type:'text/html'}));const l=document.createElement('a');l.href=u;l.download='recter-build.html';l.click();setTimeout(()=>URL.revokeObjectURL(u),1500)}else if(a==='op'){const u=URL.createObjectURL(new Blob([h],{type:'text/html'}));window.open(u,'_blank','noopener');setTimeout(()=>URL.revokeObjectURL(u),60000)}else if(a==='cl')$('#pv').classList.remove('o')}
+$('#chat').addEventListener('click',e=>{const s=e.target.closest('.sg button');if(s)return send(s.textContent);const b=e.target.closest('[data-a]');if(!b)return;const m=b.closest('.m');const h=m?m._pg?.[+b.dataset.i]:pvh;if(b.dataset.a==='pv')showPv(h);else pvAct(b.dataset.a,h)});
+$('#pv').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)pvAct(b.dataset.a,pvh)});
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec,lis=false;if(!SR)$('#mic').hidden=true;else $('#mic').onclick=()=>{if(lis){rec.stop();return}rec=new SR();rec.interimResults=true;rec.lang=navigator.language||'en-US';rec.onresult=e=>{let s='';for(const x of e.results)s+=x[0].transcript;$('#in').value=s;fit()};rec.onstart=()=>{lis=true;$('#mic').classList.add('on')};rec.onend=()=>{lis=false;$('#mic').classList.remove('on');if($('#in').value.trim())send()};rec.onerror=e=>toast('Microphone: '+e.error);rec.start()};
+function say(t){if(!speak||!window.speechSynthesis)return;t=t.replace(/```[\s\S]*?```/g,'').replace(/[`*]/g,'').trim();if(!t)return;const u=new SpeechSynthesisUtterance(t);u.onstart=()=>document.body.classList.add('talk');u.onend=u.onerror=()=>document.body.classList.remove('talk');speechSynthesis.speak(u)}
+$('#sp').onclick=()=>{speak=!speak;$('#sp').classList.toggle('on',speak);if(!speak&&window.speechSynthesis)speechSynthesis.cancel()};
+$('#f').onsubmit=e=>{e.preventDefault();busy?busy.abort():send()};$('#in').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#f').requestSubmit()}});$('#in').addEventListener('input',fit);
+$('#new').onclick=()=>{if(busy)busy.abort();reset()};$('#set').onclick=openSet;addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#in').focus()}});
+(async()=>{reset();await refreshProviders();$('#in').focus()})();
+</script></body></html>
