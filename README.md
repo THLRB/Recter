@@ -22,7 +22,7 @@ Keep the terminal window open while using Recter. To stop the app, close that te
 
 Gemini, Groq, OpenRouter, Z.ai, AIHubMix, Requesty, OpenAI, DeepSeek, Mistral, and Anthropic/Claude are available. Most use the OpenAI-compatible Chat Completions API; Anthropic uses its Messages API.
 
-Provider model catalogs and model access depend on your account, key, region, and provider. OpenRouter supports automatic model selection through `openrouter/auto`; its `/models` endpoint is also loaded automatically when the settings panel opens if a key is saved. Other providers can use **Load models** where supported. For OpenAI, the current GPT-6.2 model IDs include `gpt-6.2-astra` and `gpt-6.2-sol`; load your account's model catalogue or enter an exact model ID that your API key is authorized to use.
+Provider model catalogs and model access depend on your account, API key, region, and provider. OpenRouter supports automatic model selection through `openrouter/auto`; its `/models` endpoint is also loaded automatically when the settings panel opens if a key is saved. Other providers can use **Load models** where supported. You can also enter an exact model ID that your API key is authorized to use.
 
 ## API key security
 
